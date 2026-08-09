@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maybelline New York | Lifter Gloss 3D Experience</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D graphics rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0b0b0e;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .glow-effect {
+            box-shadow: 0 0 40px rgba(236, 72, 153, 0.3);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="selection:bg-pink-500 selection:text-white">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-500">
+                    MAYBELLINE
+                </span>
+                <span class="text-xs uppercase tracking-widest text-zinc-400 border-l border-zinc-700 pl-3">New York</span>
+            </div>
+            <nav class="hidden md:flex space-x-8 text-sm font-semibold tracking-wide text-zinc-300">
+                <a href="#hero" class="hover:text-pink-400 transition">Home</a>
+                <a href="#experience" class="hover:text-pink-400 transition">3D Studio</a>
+                <a href="#shades" class="hover:text-pink-400 transition">Shades</a>
+                <a href="#benefits" class="hover:text-pink-400 transition">Formula</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleCart()" class="relative bg-pink-600 hover:bg-pink-500 text-white px-5 py-2.5 rounded-full font-bold text-sm tracking-wider transition shadow-lg shadow-pink-600/30 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    Bag (<span id="cart-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO / 3D INTERACTIVE SECTION -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- Background Gradients -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-pink-600/20 rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="absolute bottom-10 right-10 w-[400px] h-[400px] bg-purple-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center z-10">
+            <!-- Left Info Content -->
+            <div class="space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-400 text-xs font-bold tracking-widest uppercase">
+                    <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span> 3D Interactive Virtual Studio
+                </div>
+                <h1 class="text-5xl lg:text-7xl font-black tracking-tight leading-none">
+                    LIFTER GLOSS <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-pink-500 to-purple-500">WITH HYALURONIC ACID</span>
+                </h1>
+                <p class="text-zinc-400 text-lg max-w-xl mx-auto lg:mx-0">
+                    Drench your lips in high-shine gloss and full hydration. Drag to rotate the 3D model below, explore your favorite shades, and elevate your lip game instantly.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                    <button onclick="addToCart()" class="w-full sm:w-auto bg-white text-black hover:bg-zinc-200 font-extrabold px-8 py-4 rounded-full transition tracking-wider text-sm shadow-xl">
+                        ADD TO BAG • $10.99
+                    </button>
+                    <a href="#shades" class="w-full sm:w-auto glass-panel hover:bg-white/10 text-white font-semibold px-8 py-4 rounded-full transition tracking-wider text-sm text-center">
+                        CHOOSE SHADE
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right 3D Canvas Container -->
+            <div class="relative h-[450px] lg:h-[600px] w-full flex items-center justify-center">
+                <!-- 3D Render Target Canvas -->
+                <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+                <div class="absolute bottom-4 bg-black/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 text-xs text-zinc-300 pointer-events-none flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-pink-400 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Click & Drag to rotate 3D Gloss Tube
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHADE SELECTOR SECTION -->
+    <section id="shades" class="py-24 bg-zinc-950/50 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto space-y-4 mb-16">
+                <h2 class="text-3xl lg:text-4xl font-extrabold tracking-tight">FIND YOUR SHINE</h2>
+                <p class="text-zinc-400">Select a shade to update the 3D visualizer model instantly.</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                <!-- Shade 1 -->
+                <div onclick="changeGlossColor(0xffb6c1, 'Petal')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-pink-500/50 transition group text-center space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-[#ffb6c1] shadow-lg group-hover:scale-110 transition duration-300 ring-4 ring-white/10"></div>
+                    <div>
+                        <h3 class="font-bold text-lg">002 Petal</h3>
+                        <p class="text-xs text-zinc-400">Soft Pink Shimmer</p>
+                    </div>
+                </div>
+                <!-- Shade 2 -->
+                <div onclick="changeGlossColor(0xe06d74, 'Topaz')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-pink-500/50 transition group text-center space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-[#e06d74] shadow-lg group-hover:scale-110 transition duration-300 ring-4 ring-white/10"></div>
+                    <div>
+                        <h3 class="font-bold text-lg">004 Topaz</h3>
+                        <p class="text-xs text-zinc-400">Warm Bronze Gloss</p>
+                    </div>
+                </div>
+                <!-- Shade 3 -->
+                <div onclick="changeGlossColor(0xff4d6d, 'Ruby')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-pink-500/50 transition group text-center space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-[#ff4d6d] shadow-lg group-hover:scale-110 transition duration-300 ring-4 ring-white/10"></div>
+                    <div>
+                        <h3 class="font-bold text-lg">006 Ruby</h3>
+                        <p class="text-xs text-zinc-400">Vibrant Red Tint</p>
+                    </div>
+                </div>
+                <!-- Shade 4 -->
+                <div onclick="changeGlossColor(0xec4899, 'Moon')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-pink-500/50 transition group text-center space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-[#ec4899] shadow-lg group-hover:scale-110 transition duration-300 ring-4 ring-white/10"></div>
+                    <div>
+                        <h3 class="font-bold text-lg">008 Moon</h3>
+                        <p class="text-xs text-zinc-400">Opalescent Pink</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCT BENEFITS -->
+    <section id="benefits" class="py-24 max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="glass-panel p-8 rounded-3xl space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 font-bold text-xl">01</div>
+                <h3 class="text-xl font-bold">Hyaluronic Acid Infused</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed">Deeply hydrates lips to smooth out fine lines and deliver a visibly fuller, plumped contour look.</p>
+            </div>
+            <div class="glass-panel p-8 rounded-3xl space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 font-bold text-xl">02</div>
+                <h3 class="text-xl font-bold">XL Wand Applicator</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed">Enhances lip contours in one easy swipe with high-shine gloss and zero messy application.</p>
+            </div>
+            <div class="glass-panel p-8 rounded-3xl space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 font-bold text-xl">03</div>
+                <h3 class="text-xl font-bold">Non-Sticky Shine</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed">Enjoy ultra-glossy comfort without the heavy, tacky feeling of traditional formulas.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHOPPING CART SLIDEOUT DRAWER -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex justify-end">
+        <div class="w-full max-w-md bg-zinc-900 h-full p-6 flex flex-col justify-between border-l border-zinc-800 transform transition-transform">
+            <div>
+                <div class="flex items-center justify-between pb-6 border-b border-zinc-800">
+                    <h2 class="text-xl font-black">YOUR SHOPPING BAG</h2>
+                    <button onclick="toggleCart()" class="text-zinc-400 hover:text-white font-bold text-xl">&times;</button>
+                </div>
+                <div id="cart-items" class="py-6 space-y-4">
+                    <p class="text-zinc-500 text-sm text-center py-8" id="empty-cart-text">Your bag is currently empty.</p>
+                </div>
+            </div>
+            <div class="border-t border-zinc-800 pt-6 space-y-4">
+                <div class="flex justify-between font-bold text-lg">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button onclick="alert('Proceeding to Secure Checkout!')" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-extrabold py-4 rounded-full transition tracking-wider text-sm shadow-lg shadow-pink-600/30">
+                    CHECKOUT NOW
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-zinc-800 py-12 text-center text-zinc-500 text-sm">
+        <p>&copy; 2026 Maybelline New York. 3D Web Experience Prototype.</p>
+    </footer>
+
+    <!-- THREE.JS 3D RENDER SCRIPT -->
+    <script>
+        // Setup Three.js Scene for Lipgloss Tube
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.z = 7;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+        scene.add(ambientLight);
+
+        const pointLight1 = new THREE.PointLight(0xff4d6d, 3, 50);
+        pointLight1.position.set(5, 5, 5);
+        scene.add(pointLight1);
+
+        const pointLight2 = new THREE.PointLight(0x9333ea, 2, 50);
+        pointLight2.position.set(-5, -5, 5);
+        scene.add(pointLight2);
+
+        // Build 3D Composite Lip Gloss Tube Model
+        const glossGroup = new THREE.Group();
+
+        // 1. Transparent Body Tube (Glass Container)
+        const bodyGeometry = new THREE.CylinderGeometry(0.8, 0.7, 3, 32);
+        const bodyMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0xffb6c1,
+            metalness: 0.1,
+            roughness: 0.1,
+            transmission: 0.85, // Glass-like transparency
+            thickness: 1.2,
+            transparent: true,
+            opacity: 0.9
+        });
+        const bodyMesh = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        bodyMesh.position.y = -0.3;
+        glossGroup.add(bodyMesh);
+
+        // 2. Inner Liquid Content Level
+        const liquidGeometry = new THREE.CylinderGeometry(0.75, 0.65, 2.2, 32);
+        const liquidMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffb6c1,
+            roughness: 0.2,
+            metalness: 0.1
+        });
+        const liquidMesh = new THREE.Mesh(liquidGeometry, liquidMaterial);
+        liquidMesh.position.y = -0.5;
+        glossGroup.add(liquidMesh);
+
+        // 3. Metallic Silver Cap
+        const capGeometry = new THREE.CylinderGeometry(0.82, 0.82, 1.5, 32);
+        const capMaterial = new THREE.MeshStandardMaterial({
+            color: 0xe5e7eb,
+            metalness: 0.9,
+            roughness: 0.1
+        });
+        const capMesh = new THREE.Mesh(capGeometry, capMaterial);
+        capMesh.position.y = 1.45;
+        glossGroup.add(capMesh);
+
+        scene.add(glossGroup);
+        glossGroup.rotation.x = 0.2;
+
+        // Interaction State (Click and Drag Rotation)
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+
+        container.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const deltaX = e.clientX - previousMousePosition.x;
+            const deltaY = e.clientY - previousMousePosition.y;
+
+            glossGroup.rotation.y += deltaX * 0.01;
+            glossGroup.rotation.x += deltaY * 0.01;
+
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        // Touch support for mobile devices
+        container.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const deltaX = e.touches[0].clientX - previousMousePosition.x;
+            const deltaY = e.touches[0].clientY - previousMousePosition.y;
+
+            glossGroup.rotation.y += deltaX * 0.01;
+            glossGroup.rotation.x += deltaY * 0.01;
+
+            previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        });
+
+        window.addEventListener('touchend', () => { isDragging = false; });
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!isDragging) {
+                glossGroup.rotation.y += 0.005; // Gentle idle rotation
+            }
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Responsive handling
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        // Dynamic Shade Customization Logic
+        let currentShadeName = "Petal";
+        let currentShadeHex = 0xffb6c1;
+
+        function changeGlossColor(hexColor, name) {
+            currentShadeName = name;
+            currentShadeHex = hexColor;
+            liquidMaterial.color.setHex(hexColor);
+            bodyMaterial.color.setHex(hexColor);
+            
+            // Visual feedback animation on canvas
+            let scaleFactor = 1.15;
+            glossGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
+            setTimeout(() => glossGroup.scale.set(1, 1, 1), 200);
+        }
+
+        // Cart State & Interactivity
+        let cartCount = 0;
+
+        function addToCart() {
+            cartCount++;
+            document.getElementById('cart-count').innerText = cartCount;
+            
+            const cartItems = document.getElementById('cart-items');
+            document.getElementById('empty-cart-text')?.remove();
+
+            const itemHTML = `
+                <div class="flex items-center justify-between bg-zinc-800/50 p-4 rounded-xl border border-zinc-700">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full" style="background-color: #${currentShadeHex.toString(16)}"></div>
+                        <div>
+                            <h4 class="font-bold text-sm">Lifter Gloss - ${currentShadeName}</h4>
+                            <p class="text-xs text-zinc-400">$10.99</p>
+                        </div>
+                    </div>
+                    <span class="font-bold text-sm">1x</span>
+                </div>
+            `;
+            cartItems.innerHTML += itemHTML;
+            document.getElementById('cart-total').innerText = `$${(cartCount * 10.99).toFixed(2)}`;
+            
+            toggleCart();
+        }
+
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            drawer.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
